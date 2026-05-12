@@ -1,0 +1,22 @@
+{
+  "name": "punch-ios",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "icons": "node scripts/generate-icons.js",
+    "build": "npm run icons && npx cap add ios && npx cap copy ios"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/cli": "^8.3.3",
+    "@capacitor/core": "^8.3.3",
+    "@capacitor/ios": "^8.3.3"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.5"
+  }
+}
