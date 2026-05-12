@@ -1,0 +1,63 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate app icons
+        run: node scripts/generate-icons.js
+
+      - name: Add iOS platform
+        run: npx cap add ios
+
+      - name: Copy web assets
+        run: npx cap copy ios
+
+      - name: Deploy icons
+        run: node scripts/deploy-icons.js
+
+      - name: Build iOS archive
+        run: |
+          cd ios/App
+          xcodebuild archive \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -archivePath $GITHUB_WORKSPACE/build/App.xcarchive \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir -p $GITHUB_WORKSPACE/build/Payload
+          cp -R $GITHUB_WORKSPACE/build/App.xcarchive/Products/Applications/App.app $GITHUB_WORKSPACE/build/Payload/
+          cd $GITHUB_WORKSPACE/build
+          zip -r 考勤打卡.ipa Payload
+          rm -rf Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: 考勤打卡-IPA
+          path: build/考勤打卡.ipa
+          retention-days: 30
