@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="考勤打卡">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0d0d12">
+  <title>考勤打卡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Noto+Sans+SC:wght@300..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #0d0d12;
+      --bg-surface: #15151c;
+      --bg-card: #1c1c25;
+      --bg-cal: #18181f;
+      --text-primary: #f0f0f3;
+      --text-secondary: #7e7e8a;
+      --accent: #ff5a3c;
+      --accent-soft: rgba(255, 90, 60, 0.12);
+      --success: #34c759;
+      --success-soft: rgba(52, 199, 89, 0.12);
+      --warning: #ff9f0a;
+      --warning-soft: rgba(255, 159, 10, 0.12);
+      --border: rgba(255, 255, 255, 0.06);
+      --border-hover: rgba(255, 255, 255, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'DM Sans', -apple-system, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app { display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 300px; min-width: 300px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 32px 24px 24px;
+      display: flex; flex-direction: column;
+      gap: 20px;
+      height: 100vh;
+      position: sticky; top: 0;
+    }
+
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700;
+      color: #fff;
+    }
+
+    .logo-text {
+      font-size: 18px; font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .stat-group {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .stat-group-label {
+      font-size: 10px; text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .stat-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      transition: all 0.2s ease;
+    }
+
+    .stat-item:hover {
+      border-color: var(--border-hover);
+    }
+
+    .stat-item-header {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .stat-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+
+    .stat-dot.green { background: var(--success); box-shadow: 0 0 8px rgba(52, 199, 89, 0.4); }
+    .stat-dot.orange { background: var(--warning); box-shadow: 0 0 8px rgba(255, 159, 10, 0.4); }
+
+    .stat-item-label {
+      font-size: 12px; color: var(--text-secondary);
+    }
+
+    .stat-item-value {
+      font-size: 36px; font-weight: 700;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+
+    .stat-item.green .stat-item-value { color: var(--success); }
+    .stat-item.orange .stat-item-value { color: var(--warning); }
+
+    .stat-item-sub {
+      font-size: 10px; color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .sidebar-nav {
+      margin-top: auto;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+
+    .btn-sidebar {
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 12px; font-family: inherit;
+      cursor: pointer; transition: all 0.2s;
+      text-align: left;
+    }
+
+    .btn-sidebar:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* ── Main ── */
+    .main {
+      flex: 1;
+      padding: 40px 48px;
+      display: flex; flex-direction: column;
+      align-items: center;
+      gap: 36px;
+    }
+
+    /* ── Date Hero ── */
+    .date-hero {
+      text-align: center;
+    }
+
+    .date-hero-label {
+      font-size: 13px; color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .date-hero-date {
+      font-size: 80px; font-weight: 200;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: -4px; line-height: 1;
+    }
+
+    .date-hero-weekday {
+      font-size: 17px; color: var(--text-secondary);
+      margin-top: 6px; font-weight: 300;
+    }
+
+    /* ── Clock Section ── */
+    .clock-section {
+      width: 100%; max-width: 440px;
+    }
+
+    .clock-status {
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 13px; color: var(--text-secondary);
+    }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .status-pill-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+    }
+
+    .status-pill-dot.active { background: var(--success); }
+    .status-pill-dot.done { background: var(--accent); }
+
+    .btn-punch {
+      width: 100%; padding: 18px;
+      font-size: 16px; font-weight: 600;
+      font-family: inherit;
+      border: none; border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-punch.in {
+      background: var(--success);
+      color: #000;
+    }
+
+    .btn-punch.out {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-punch:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-punch:disabled { opacity: 0.35; cursor: not-allowed; transform: none; filter: none; }
+
+    /* ── Calendar Section ── */
+    .calendar-wrapper {
+      width: 100%; max-width: 560px;
+      background: var(--bg-cal);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .cal-header {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .cal-nav-arrow {
+      width: 36px; height: 36px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .cal-nav-arrow:hover {
+      border-color: rgba(255,255,255,0.2);
+      color: var(--text-primary);
+    }
+
+    .cal-title-text {
+      font-size: 15px; font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: -0.2px;
+      text-align: center;
+      min-width: 260px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-secondary);
+      padding: 6px 0;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      background: var(--bg-card);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .cal-day:hover {
+      border-color: rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .cal-day.punched {
+      background: rgba(52, 199, 89, 0.08);
+      border-color: rgba(52, 199, 89, 0.25);
+    }
+
+    .cal-day.punched:hover {
+      background: rgba(52, 199, 89, 0.14);
+      border-color: rgba(52, 199, 89, 0.4);
+    }
+
+    .cal-day.today {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(255, 90, 60, 0.25);
+    }
+
+    .cal-day.selected {
+      border-color: #fff;
+    }
+
+    .cal-day.phantom {
+      background: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .cal-day-num {
+      font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+    }
+
+    .cal-day.phantom .cal-day-num {
+      color: var(--text-secondary);
+      opacity: 0.2;
+    }
+
+    .cal-day-loc {
+      font-size: 9px;
+      color: var(--success);
+      margin-top: 1px;
+      max-width: 88%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0.85;
+    }
+
+    .cal-footer {
+      margin-top: 14px;
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px;
+    }
+
+    .cal-footer-legend {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px; color: var(--text-secondary);
+    }
+
+    .cal-footer-dot {
+      width: 7px; height: 7px;
+      border-radius: 2px;
+    }
+
+    .cal-footer-dot.punched { background: rgba(52, 199, 89, 0.5); }
+    .cal-footer-dot.today { background: var(--accent); }
+
+    /* ── Records ── */
+    .records-wrapper {
+      width: 100%; max-width: 560px;
+    }
+
+    .records-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .records-title {
+      font-size: 12px; letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .records-actions { display: flex; gap: 6px; }
+
+    .btn-sm {
+      padding: 6px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 11px; font-family: inherit;
+      cursor: pointer; transition: all 0.15s;
+    }
+
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+
+    .records-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .record-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      display: flex; align-items: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .record-row:hover { border-color: var(--border-hover); }
+    .record-row.selected { border-color: var(--accent); }
+
+    .record-date-col {
+      font-size: 13px; font-weight: 600;
+      min-width: 90px;
+    }
+
+    .record-times-col {
+      flex: 1;
+      display: flex; gap: 16px;
+      font-size: 11px; color: var(--text-secondary);
+    }
+
+    .record-time-entry {
+      display: flex; align-items: center; gap: 4px;
+    }
+
+    .record-time-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+    }
+
+    .record-time-dot.in { background: var(--success); }
+    .record-time-dot.out { background: var(--accent); }
+
+    .record-regs-col {
+      font-size: 14px; font-weight: 700;
+      color: var(--warning);
+    }
+
+    .record-hint {
+      font-size: 10px; color: var(--text-secondary);
+      opacity: 0; transition: opacity 0.15s;
+      margin-left: 10px;
+    }
+
+    .record-row:hover .record-hint { opacity: 1; }
+
+    .empty-records {
+      text-align: center; padding: 32px;
+      color: var(--text-secondary); font-size: 13px;
+    }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(10px);
+      z-index: 200;
+      align-items: center; justify-content: center;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      width: 420px; max-width: 92vw;
+    }
+
+    .modal h3 {
+      font-size: 17px; text-align: center;
+      margin-bottom: 16px; font-weight: 600;
+    }
+
+    .modal-time-big {
+      text-align: center; font-size: 48px; font-weight: 200;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--accent); margin-bottom: 12px;
+    }
+
+    .modal-date-sub {
+      text-align: center; font-size: 12px; color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .modal-field { margin-bottom: 14px; }
+
+    .modal-field-label {
+      font-size: 11px; color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .location-pair {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+
+    .btn-loc {
+      padding: 12px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 13px; font-family: inherit;
+      cursor: pointer; transition: all 0.15s;
+    }
+
+    .btn-loc:hover { border-color: var(--accent); }
+    .btn-loc.selected { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+    .time-duo { display: flex; gap: 8px; }
+
+    .input-time {
+      flex: 1; padding: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 14px; font-family: 'DM Sans', sans-serif;
+      text-align: center;
+    }
+
+    .input-time:focus { outline: none; border-color: var(--accent); }
+
+    .input-num {
+      width: 100%; padding: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 14px; font-family: inherit;
+      text-align: center;
+    }
+
+    .input-num:focus { outline: none; border-color: var(--accent); }
+    .input-num::placeholder { color: var(--text-secondary); }
+
+    .modal-actions { display: flex; gap: 10px; margin-top: 6px; }
+
+    .btn-primary {
+      flex: 1; padding: 13px;
+      background: var(--accent); border: none;
+      border-radius: var(--radius-sm); color: #fff;
+      font-size: 14px; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary:hover { filter: brightness(1.1); }
+
+    .btn-danger {
+      padding: 13px 16px;
+      background: rgba(255, 69, 58, 0.1);
+      border: 1px solid rgba(255, 69, 58, 0.3);
+      border-radius: var(--radius-sm);
+      color: #ff453a;
+      font-size: 14px; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-danger:hover { background: rgba(255, 69, 58, 0.2); }
+    .btn-danger.hidden { display: none; }
+
+    .btn-ghost {
+      width: 100%; padding: 9px;
+      background: transparent; border: none;
+      color: var(--text-secondary);
+      font-size: 12px; font-family: inherit;
+      cursor: pointer; margin-top: 8px;
+    }
+
+    /* Edit tab */
+    .edit-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+
+    .edit-tab {
+      flex: 1; padding: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 12px; font-family: inherit;
+      cursor: pointer; text-align: center;
+      transition: all 0.15s;
+    }
+
+    .edit-tab.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .export-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+
+    .export-row { display: flex; align-items: center; gap: 10px; }
+
+    .export-row label { font-size: 12px; color: var(--text-secondary); width: 44px; }
+
+    .export-select {
+      flex: 1; padding: 9px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 12px; font-family: inherit;
+      cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%237e7e8a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+    }
+
+    @media (max-width: 820px) {
+      .app { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: relative; padding: 20px; gap: 14px; }
+      .main { padding: 24px 16px; gap: 24px; }
+      .date-hero-date { font-size: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">✦</div>
+        <span class="logo-text">考勤系统</span>
+      </div>
+
+      <div class="stat-group">
+        <div class="stat-group-label">本年统计</div>
+        <div class="stat-item green">
+          <div class="stat-item-header">
+            <div class="stat-dot green"></div>
+            <span class="stat-item-label">上班天数</span>
+          </div>
+          <div class="stat-item-value" id="yearDays">0</div>
+          <div class="stat-item-sub">今年累计</div>
+        </div>
+        <div class="stat-item orange">
+          <div class="stat-item-header">
+            <div class="stat-dot orange"></div>
+            <span class="stat-item-label">总挂号数</span>
+          </div>
+          <div class="stat-item-value" id="yearRegs">0</div>
+          <div class="stat-item-sub">今年累计</div>
+        </div>
+      </div>
+
+      <div class="stat-group">
+        <div class="stat-group-label">本周期统计</div>
+        <div class="stat-item green">
+          <div class="stat-item-header">
+            <div class="stat-dot green"></div>
+            <span class="stat-item-label">上班天数</span>
+          </div>
+          <div class="stat-item-value" id="periodDays">0</div>
+          <div class="stat-item-sub" id="periodDaysSub"></div>
+        </div>
+        <div class="stat-item orange">
+          <div class="stat-item-header">
+            <div class="stat-dot orange"></div>
+            <span class="stat-item-label">挂号数</span>
+          </div>
+          <div class="stat-item-value" id="periodRegs">0</div>
+          <div class="stat-item-sub" id="periodRegsSub"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-nav">
+        <button class="btn-sidebar" onclick="jumpToCurrentPeriod()" id="btnSidebarToday">⟲ 返回当前周期</button>
+        <button class="btn-sidebar" onclick="showExportModal('year')">⬇ 导出今年记录</button>
+        <button class="btn-sidebar" onclick="showExportModal('month')">⬇ 导出指定月份</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="date-hero">
+        <div class="date-hero-label">今天</div>
+        <div class="date-hero-date" id="bigDate"></div>
+        <div class="date-hero-weekday" id="weekday"></div>
+      </div>
+
+      <div class="clock-section">
+        <div class="clock-status">
+          <span id="statusText" style="font-size:13px; color:var(--text-secondary);">等待打卡</span>
+          <span class="status-pill">
+            <span class="status-pill-dot" id="statusDot"></span>
+            <span id="statusLabel">未打卡</span>
+          </span>
+        </div>
+        <button class="btn-punch in" id="btnClock" onclick="handleClockAction()">上班打卡</button>
+      </div>
+
+      <div class="calendar-wrapper">
+        <div class="cal-header">
+          <button class="cal-nav-arrow" onclick="calNav(-1)">‹</button>
+          <span class="cal-title-text" id="calTitle"></span>
+          <button class="cal-nav-arrow" onclick="calNav(1)">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-footer">
+          <div class="cal-footer-legend">
+            <span class="cal-footer-dot punched"></span>
+            <span>已打卡</span>
+          </div>
+          <div class="cal-footer-legend">
+            <span class="cal-footer-dot today"></span>
+            <span>今天</span>
+          </div>
+          <button class="btn-sm" onclick="jumpToCurrentPeriod()" id="calTodayBtn" style="display:none;">回今天</button>
+        </div>
+      </div>
+
+      <div class="records-wrapper">
+        <div class="records-header">
+          <span class="records-title">打卡记录</span>
+        </div>
+        <div class="records-list" id="recordsList"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Clock Modal -->
+  <div class="modal-overlay" id="clockModal">
+    <div class="modal">
+      <h3 id="modalTitle">选择上班地点</h3>
+      <div class="modal-date-sub" id="modalDate"></div>
+      <div class="modal-time-big" id="modalTime"></div>
+      <div class="location-pair">
+        <button class="btn-loc" onclick="selectLocation('辛侯庄', this)">辛侯庄</button>
+        <button class="btn-loc" onclick="selectLocation('霍庄', this)">霍庄</button>
+      </div>
+      <div id="regsSection" style="display:none;">
+        <div class="modal-field" style="margin-top:14px;">
+          <div class="modal-field-label">挂号数量</div>
+          <input type="number" class="input-num" id="regInput" placeholder="输入今日挂号数量" min="0">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btnConfirm" onclick="confirmAction()" disabled>确认</button>
+      </div>
+      <button class="btn-ghost" onclick="closeModal()">取消</button>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <h3 id="editModalTitle">编辑打卡记录</h3>
+      <div class="modal-date-sub" id="editModalDate"></div>
+
+      <div class="edit-tabs" id="editModeTabs">
+        <button class="edit-tab active" id="tabIn" onclick="switchEditMode('in')">上班信息</button>
+        <button class="edit-tab" id="tabOut" onclick="switchEditMode('out')">下班信息</button>
+      </div>
+
+      <div id="editInSection">
+        <div class="modal-field">
+          <div class="modal-field-label">上班时间</div>
+          <div class="time-duo">
+            <input type="number" class="input-time" id="editInHour" placeholder="时" min="0" max="23">
+            <input type="number" class="input-time" id="editInMin" placeholder="分" min="0" max="59">
+          </div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">上班地点</div>
+          <div class="location-pair">
+            <button class="btn-loc" onclick="setEditLocation('in', 0)">辛侯庄</button>
+            <button class="btn-loc" onclick="setEditLocation('in', 1)">霍庄</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="editOutSection" style="display:none;">
+        <div class="modal-field">
+          <div class="modal-field-label">下班时间</div>
+          <div class="time-duo">
+            <input type="number" class="input-time" id="editOutHour" placeholder="时" min="0" max="23">
+            <input type="number" class="input-time" id="editOutMin" placeholder="分" min="0" max="59">
+          </div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">下班地点</div>
+          <div class="location-pair">
+            <button class="btn-loc" onclick="setEditLocation('out', 0)">辛侯庄</button>
+            <button class="btn-loc" onclick="setEditLocation('out', 1)">霍庄</button>
+          </div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">挂号数量</div>
+          <input type="number" class="input-num" id="editRegs" placeholder="输入挂号数量" min="0">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-danger hidden" id="btnDelete" onclick="deleteRecord()">删除</button>
+        <button class="btn-primary" onclick="saveEdit()">保存</button>
+      </div>
+      <button class="btn-ghost" onclick="closeEditModal()">取消</button>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div class="modal-overlay" id="exportModal">
+    <div class="modal">
+      <h3 id="exportModalTitle">导出记录</h3>
+      <div class="export-options" id="exportOptions"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="doExport()">下载 CSV</button>
+      </div>
+      <button class="btn-ghost" onclick="closeExportModal()">取消</button>
+    </div>
+  </div>
+
+  <script>
+    let selectedLocation = null;
+    let currentStart = null, currentEnd = null;
+    let calOffset = 0;
+    let selectedDayDate = null;
+    let editMode = 'in';
+
+    // ── Period ──
+    function getPeriod(date) {
+      const y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
+      let s = new Date(y, m, 25), e = new Date(y, m + 1, 26);
+      if (d < 25) { s.setMonth(m - 1); e = new Date(y, m, 26); }
+      const f = dt => `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+      return { start: f(s), end: f(e) };
+    }
+
+    function calPeriod(off) {
+      const p = getPeriod(new Date());
+      const s = new Date(p.start.split('-'));
+      s.setDate(26);
+      s.setMonth(s.getMonth() + off);
+      const e = new Date(s);
+      e.setMonth(e.getMonth() + 1);
+      e.setDate(25);
+      const f = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      return { start: f(s), end: f(e), s, e };
+    }
+
+    function calTitle(p) {
+      return `${p.s.getFullYear()}年${p.s.getMonth()+1}月26日 — ${p.e.getFullYear()}年${p.e.getMonth()+1}月25日`;
+    }
+
+    // ── Storage ──
+    function load() { return JSON.parse(localStorage.getItem('punchRecords') || '[]'); }
+    function save(d) { localStorage.setItem('punchRecords', JSON.stringify(d)); }
+    function recordsIn(s, e) { return load().filter(r => r.date >= s && r.date <= e); }
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function jumpToCurrentPeriod() {
+      calOffset = 0;
+      const p = calPeriod(0);
+      currentStart = p.start; currentEnd = p.end;
+      refresh();
+    }
+
+    // ── Display ──
+    function updateHero() {
+      const n = new Date();
+      document.getElementById('bigDate').textContent = String(n.getDate()).padStart(2,'0');
+      document.getElementById('weekday').textContent = ['周日','周一','周二','周三','周四','周五','周六'][n.getDay()];
+    }
+
+    function updateClock() {
+      const today = todayStr();
+      const rec = load().find(r => r.date === today);
+      const st = document.getElementById('statusText');
+      const sd = document.getElementById('statusDot');
+      const sl = document.getElementById('statusLabel');
+      const btn = document.getElementById('btnClock');
+
+      if (rec && rec.clockOut) {
+        st.textContent = '今日已完成';
+        sd.className = 'status-pill-dot done';
+        sl.textContent = '已下班';
+        btn.textContent = '查看 / 修改';
+        btn.className = 'btn-punch out';
+      } else if (rec && rec.clockIn) {
+        st.textContent = `上班 ${rec.clockIn.time} · ${rec.clockIn.location}`;
+        sd.className = 'status-pill-dot active';
+        sl.textContent = '已上班';
+        btn.textContent = '下班打卡';
+        btn.className = 'btn-punch out';
+      } else {
+        st.textContent = '等待打卡';
+        sd.className = 'status-pill-dot';
+        sl.textContent = '未打卡';
+        btn.textContent = '上班打卡';
+        btn.className = 'btn-punch in';
+      }
+    }
+
+    function updateStats() {
+      const recs = recordsIn(currentStart, currentEnd);
+      const d = recs.filter(r => r.clockIn).length;
+      const rg = recs.reduce((s, r) => s + (r.registrations || 0), 0);
+      document.getElementById('periodDays').textContent = d;
+      document.getElementById('periodRegs').textContent = rg;
+      document.getElementById('periodDaysSub').textContent = calOffset === 0 ? '实时更新' : `${currentStart} ~ ${currentEnd}`;
+      document.getElementById('periodRegsSub').textContent = calOffset === 0 ? '实时更新' : `${currentStart} ~ ${currentEnd}`;
+
+      // Year stats
+      const y = new Date().getFullYear();
+      const yearRecs = load().filter(r => r.date.startsWith(String(y)));
+      const yd = yearRecs.filter(r => r.clockIn).length;
+      const yrg = yearRecs.reduce((s, r) => s + (r.registrations || 0), 0);
+      document.getElementById('yearDays').textContent = yd;
+      document.getElementById('yearRegs').textContent = yrg;
+    }
+
+    // ── Calendar ──
+    function renderCalendar() {
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+
+      const p = calPeriod(calOffset);
+      document.getElementById('calTitle').textContent = calTitle(p);
+
+      ['一','二','三','四','五','六','日'].forEach(w => {
+        const d = document.createElement('div');
+        d.className = 'cal-weekday';
+        d.textContent = w;
+        grid.appendChild(d);
+      });
+
+      const today = todayStr();
+      const recs = load();
+      const map = {};
+      recs.forEach(r => { if (r.date >= p.start && r.date <= p.end) map[r.date] = r; });
+
+      const ds = p.s;
+      const de = p.e;
+      let firstWd = new Date(ds).getDay();
+      firstWd = firstWd === 0 ? 7 : firstWd;
+
+      for (let i = 1; i < firstWd; i++) {
+        const e = document.createElement('div');
+        e.className = 'cal-day phantom';
+        e.innerHTML = '<span class="cal-day-num"></span>';
+        grid.appendChild(e);
+      }
+
+      const endDay1 = new Date(ds.getFullYear(), ds.getMonth() + 1, 0).getDate();
+
+      for (let d = 26; d <= endDay1; d++) {
+        const ds2 = `${ds.getFullYear()}-${String(ds.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        addCell(grid, ds2, d, map, today);
+      }
+
+      for (let d = 1; d <= 25; d++) {
+        const ds2 = `${de.getFullYear()}-${String(de.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        addCell(grid, ds2, d, map, today);
+      }
+    }
+
+    function addCell(grid, dateStr, dayNum, map, today) {
+      const r = map[dateStr];
+      const el = document.createElement('div');
+      el.className = 'cal-day';
+
+      if (r && r.clockIn) { el.classList.add('punched'); }
+      if (dateStr === today) el.classList.add('today');
+      if (dateStr === selectedDayDate) el.classList.add('selected');
+
+      el.innerHTML = `<span class="cal-day-num">${dayNum}</span>${r && r.clockIn ? `<span class="cal-day-loc">${r.clockIn.location}</span>` : ''}`;
+      el.onclick = () => dayClick(dateStr);
+      grid.appendChild(el);
+    }
+
+    function calNav(dir) {
+      calOffset += dir;
+      const p = calPeriod(calOffset);
+      currentStart = p.start; currentEnd = p.end;
+      refresh();
+    }
+
+    function dayClick(dateStr) {
+      selectedDayDate = dateStr;
+
+      const curP = getPeriod(new Date());
+      if (dateStr >= curP.start && dateStr <= curP.end) calOffset = 0;
+
+      const p = calPeriod(calOffset);
+      currentStart = p.start; currentEnd = p.end;
+
+      openEditModal(dateStr);
+      refresh();
+    }
+
+    // ── Records ──
+    function renderRecords() {
+      const list = document.getElementById('recordsList');
+      const recs = recordsIn(currentStart, currentEnd).sort((a, b) => b.date.localeCompare(a.date));
+
+      if (!recs.length) {
+        list.innerHTML = '<div class="empty-records">暂无打卡记录</div>';
+        return;
+      }
+
+      list.innerHTML = recs.map(r => `
+        <div class="record-row ${r.date === selectedDayDate ? 'selected' : ''}" onclick="recordClick('${r.date}')">
+          <span class="record-date-col">${r.date}</span>
+          <div class="record-times-col">
+            <span class="record-time-entry"><span class="record-time-dot in"></span>${r.clockIn ? r.clockIn.time + ' ' + r.clockIn.location : '--'}</span>
+            <span class="record-time-entry"><span class="record-time-dot out"></span>${r.clockOut ? r.clockOut.time + ' ' + r.clockOut.location : '--'}</span>
+          </div>
+          ${r.registrations ? `<span class="record-regs-col">${r.registrations}号</span>` : ''}
+          <span class="record-hint">修改</span>
+        </div>
+      `).join('');
+    }
+
+    function recordClick(dateStr) {
+      selectedDayDate = dateStr;
+      openEditModal(dateStr);
+      refresh();
+    }
+
+    function refresh() {
+      updateHero();
+      updateClock();
+      updateStats();
+      renderCalendar();
+      renderRecords();
+
+      const isCur = calOffset === 0;
+      document.getElementById('btnSidebarToday').style.display = isCur ? 'none' : 'block';
+      document.getElementById('calTodayBtn').style.display = isCur ? 'none' : 'inline-flex';
+    }
+
+    // ── Clock ──
+    function nowTime() {
+      const n = new Date();
+      return `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function handleClockAction() {
+      const today = todayStr();
+      const rec = load().find(r => r.date === today);
+      if (rec && rec.clockOut) { openEditModal(today); return; }
+      if (rec && rec.clockIn) { openClockModal('out', today); } else { openClockModal('in', today); }
+    }
+
+    let cmMode, cmDate;
+
+    function openClockModal(mode, dateStr) {
+      cmMode = mode; cmDate = dateStr; selectedLocation = null;
+      document.getElementById('modalDate').textContent = dateStr;
+      document.getElementById('modalTime').textContent = nowTime();
+      document.getElementById('btnConfirm').disabled = true;
+      document.getElementById('regInput').value = '';
+      document.querySelectorAll('#clockModal .btn-loc').forEach(b => b.classList.remove('selected'));
+      document.getElementById('modalTitle').textContent = mode === 'in' ? '选择上班地点' : '选择下班地点';
+      document.getElementById('regsSection').style.display = mode === 'in' ? 'none' : 'block';
+      document.getElementById('clockModal').classList.add('active');
+    }
+
+    function closeModal() { document.getElementById('clockModal').classList.remove('active'); selectedLocation = null; }
+
+    function selectLocation(loc, btn) {
+      document.querySelectorAll('#clockModal .btn-loc').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedLocation = loc;
+      const reg = document.getElementById('regInput').value;
+      document.getElementById('btnConfirm').disabled = cmMode === 'in' ? !selectedLocation : !selectedLocation || !reg;
+    }
+
+    document.getElementById('regInput').addEventListener('input', function() {
+      document.getElementById('btnConfirm').disabled = !selectedLocation || !this.value;
+    });
+
+    document.getElementById('clockModal').addEventListener('click', e => {
+      if (e.target === document.getElementById('clockModal')) closeModal();
+    });
+
+    function confirmAction() {
+      const recs = load();
+      const t = nowTime();
+      let rec = recs.find(r => r.date === cmDate);
+      if (!rec) { rec = { id: Date.now(), date: cmDate }; recs.push(rec); }
+      if (cmMode === 'in') {
+        rec.clockIn = { time: t, location: selectedLocation };
+      } else {
+        rec.clockOut = { time: t, location: selectedLocation };
+        rec.registrations = parseInt(document.getElementById('regInput').value) || 0;
+      }
+      save(recs);
+      closeModal();
+      refresh();
+    }
+
+    // ── Edit ──
+    let edDate;
+
+    function openEditModal(dateStr) {
+      edDate = dateStr;
+      const recs = load();
+      const rec = recs.find(r => r.date === dateStr);
+
+      document.getElementById('editModalDate').textContent = dateStr;
+      document.getElementById('editModalTitle').textContent = '编辑打卡记录';
+      document.getElementById('btnDelete').classList.toggle('hidden', !rec || !rec.clockIn);
+
+      editMode = 'in';
+      switchEditMode('in');
+
+      if (rec && rec.clockIn) {
+        const [h, m] = rec.clockIn.time.split(':');
+        document.getElementById('editInHour').value = h;
+        document.getElementById('editInMin').value = m;
+        document.querySelectorAll('#editInSection .btn-loc').forEach(b => b.classList.toggle('selected', b.textContent.trim() === rec.clockIn.location));
+      } else {
+        document.getElementById('editInHour').value = '';
+        document.getElementById('editInMin').value = '';
+        document.querySelectorAll('#editInSection .btn-loc').forEach(b => b.classList.remove('selected'));
+      }
+
+      if (rec && rec.clockOut) {
+        const [h, m] = rec.clockOut.time.split(':');
+        document.getElementById('editOutHour').value = h;
+        document.getElementById('editOutMin').value = m;
+        document.querySelectorAll('#editOutSection .btn-loc').forEach(b => b.classList.toggle('selected', b.textContent.trim() === rec.clockOut.location));
+        document.getElementById('editRegs').value = rec.registrations || '';
+      } else {
+        document.getElementById('editOutHour').value = '';
+        document.getElementById('editOutMin').value = '';
+        document.querySelectorAll('#editOutSection .btn-loc').forEach(b => b.classList.remove('selected'));
+        document.getElementById('editRegs').value = '';
+      }
+
+      document.getElementById('editModal').classList.add('active');
+    }
+
+    function closeEditModal() { document.getElementById('editModal').classList.remove('active'); edDate = null; }
+
+    document.getElementById('editModal').addEventListener('click', e => {
+      if (e.target === document.getElementById('editModal')) closeEditModal();
+    });
+
+    function switchEditMode(mode) {
+      editMode = mode;
+      document.getElementById('tabIn').className = 'edit-tab' + (mode === 'in' ? ' active' : '');
+      document.getElementById('tabOut').className = 'edit-tab' + (mode === 'out' ? ' active' : '');
+      document.getElementById('editInSection').style.display = mode === 'in' ? 'block' : 'none';
+      document.getElementById('editOutSection').style.display = mode === 'out' ? 'block' : 'none';
+    }
+
+    function setEditLocation(sec, idx) {
+      document.querySelectorAll(`#edit${sec === 'in' ? 'In' : 'Out'}Section .btn-loc`).forEach((b, i) => b.classList.toggle('selected', i === idx));
+    }
+
+    function saveEdit() {
+      const recs = load();
+      let rec = recs.find(r => r.date === edDate);
+      if (!rec) { rec = { id: Date.now(), date: edDate }; recs.push(rec); }
+
+      const ih = document.getElementById('editInHour').value;
+      const im = document.getElementById('editInMin').value;
+      const il = document.querySelector('#editInSection .btn-loc.selected')?.textContent.trim();
+      if (ih && im && il) rec.clockIn = { time: `${String(ih).padStart(2,'0')}:${String(im).padStart(2,'0')}`, location: il };
+
+      const oh = document.getElementById('editOutHour').value;
+      const om = document.getElementById('editOutMin').value;
+      const ol = document.querySelector('#editOutSection .btn-loc.selected')?.textContent.trim();
+      const rg = document.getElementById('editRegs').value;
+      if (oh || om || ol || rg) {
+        rec.clockOut = {
+          time: oh && om ? `${String(oh).padStart(2,'0')}:${String(om).padStart(2,'0')}` : (rec.clockOut?.time || ''),
+          location: ol || rec.clockOut?.location || ''
+        };
+        rec.registrations = parseInt(rg) || 0;
+      }
+
+      save(recs);
+      closeEditModal();
+      refresh();
+    }
+
+    function deleteRecord() {
+      if (!confirm('确定删除 ' + edDate + ' 的记录？')) return;
+      const recs = load();
+      const idx = recs.findIndex(r => r.date === edDate);
+      if (idx !== -1) { recs.splice(idx, 1); save(recs); }
+      closeEditModal();
+      selectedDayDate = null;
+      refresh();
+    }
+
+    // ── Export ──
+    let exportType;
+
+    function showExportModal(type) {
+      exportType = type;
+      const opts = document.getElementById('exportOptions');
+      const recs = load();
+
+      if (type === 'year') {
+        const years = [...new Set(recs.map(r => r.date.split('-')[0]))].sort().reverse();
+        document.getElementById('exportModalTitle').textContent = '导出年份';
+        opts.innerHTML = years.length
+          ? `<div class="export-row"><label>年份</label><select class="export-select" id="exportYear">${years.map(y => `<option value="${y}">${y}年</option>`).join('')}</select></div>`
+          : '<div style="color:var(--text-secondary);font-size:13px;text-align:center;padding:20px 0;">暂无数据</div>';
+      } else {
+        const months = [...new Set(recs.map(r => r.date.substring(0,7)))].sort().reverse();
+        document.getElementById('exportModalTitle').textContent = '导出月份';
+        opts.innerHTML = months.length
+          ? `<div class="export-row"><label>月份</label><select class="export-select" id="exportMonth">${months.map(m => { const [y,mo] = m.split('-'); return `<option value="${m}">${y}年${parseInt(mo)}月</option>`; }).join('')}</select></div>`
+          : '<div style="color:var(--text-secondary);font-size:13px;text-align:center;padding:20px 0;">暂无数据</div>';
+      }
+      document.getElementById('exportModal').classList.add('active');
+    }
+
+    function closeExportModal() { document.getElementById('exportModal').classList.remove('active'); }
+
+    document.getElementById('exportModal').addEventListener('click', e => {
+      if (e.target === document.getElementById('exportModal')) closeExportModal();
+    });
+
+    function doExport() {
+      let filtered, fname;
+      if (exportType === 'year') {
+        const el = document.getElementById('exportYear'); if (!el) return;
+        const y = el.value;
+        filtered = load().filter(r => r.date.startsWith(y));
+        fname = `${y}年考勤记录.csv`;
+      } else {
+        const el = document.getElementById('exportMonth'); if (!el) return;
+        const m = el.value;
+        filtered = load().filter(r => r.date.startsWith(m));
+        fname = `${m.replace('-','年')}月考勤记录.csv`;
+      }
+      closeExportModal();
+      if (!filtered.length) { alert('暂无记录'); return; }
+
+      let csv = '日期,上班时间,上班地点,下班时间,下班地点,挂号数\n';
+      filtered.sort((a,b) => a.date.localeCompare(b.date)).forEach(r => {
+        csv += `${r.date},${r.clockIn ? r.clockIn.time : ''},${r.clockIn ? r.clockIn.location : ''},${r.clockOut ? r.clockOut.time : ''},${r.clockOut ? r.clockOut.location : ''},${r.registrations || 0}\n`;
+      });
+      const b = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+      const u = URL.createObjectURL(b);
+      const a = document.createElement('a');
+      a.href = u; a.download = fname; a.click();
+      URL.revokeObjectURL(u);
+    }
+
+    // ── Init ──
+    function init() {
+      void load();
+      calOffset = 0;
+      const p = calPeriod(0);
+      currentStart = p.start; currentEnd = p.end;
+      refresh();
+    }
+
+    init();
+    setInterval(() => { updateHero(); updateClock(); }, 30000);
+  </script>
+</body>
+</html>
